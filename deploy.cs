@@ -9,7 +9,7 @@ using System.Diagnostics;
 /// </summary>
 internal static class DeployScript
 {
-    private const string BranchName = "main";
+    private const string BranchName = "master";
     private const string WorkflowFile = "deploy.yml";
     private const string DefaultRepositoryName = "IchimonItto";
     private const string PagesEndpoint = "repos/{owner}/{repo}/pages";
