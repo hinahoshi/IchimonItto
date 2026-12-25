@@ -37,7 +37,7 @@
         </label>
         <label class="field">
             <span>または、JSONファイルを選ぶ</span>
-            <InputFile accept=".json,.txt" multiple OnChange="HandleFilesAsync" />
+            <InputFile accept=".json,.txt,application/json,text/plain" multiple OnChange="HandleFilesAsync" />
         </label>
 
         @foreach (var error in _errors)

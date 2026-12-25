@@ -9,7 +9,7 @@
         <span>@Math.Min(Session.Index + 1, Session.Results.Count) / @Session.Results.Count</span>
     </div>
 
-    <div class="ticks" aria-hidden="true">
+    <div class="ticks @(Session.Results.Count > DenseTickCount ? "is-dense" : null)" aria-hidden="true">
         @foreach (var result in Session.Results)
         {
             <i class="@(result switch { true => "is-known", false => "is-unknown", _ => null })"></i>
@@ -67,21 +67,23 @@
                 </div>
             </article>
 
-            <div class="study-actions" @onkeydown:stopPropagation="true">
-                @if (Session.IsAnswerVisible)
-                {
-                    <button type="button" class="button is-large" @onclick="() => RecordAsync(false)">まだ</button>
-                    <button type="button" class="button is-primary is-large" @onclick="() => RecordAsync(true)">覚えた</button>
-                }
-                else
-                {
-                    <button type="button" class="button is-large is-wide" @onclick="ShowAnswerAsync">答えを見る</button>
-                }
-            </div>
+            <div class="study-controls" @onkeydown:stopPropagation="true">
+                <div class="study-actions">
+                    @if (Session.IsAnswerVisible)
+                    {
+                        <button type="button" class="button is-large" @onclick="() => RecordAsync(false)">まだ</button>
+                        <button type="button" class="button is-primary is-large" @onclick="() => RecordAsync(true)">覚えた</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="button is-large is-wide" @onclick="ShowAnswerAsync">答えを見る</button>
+                    }
+                </div>
 
-            <div class="study-foot" @onkeydown:stopPropagation="true">
-                <button type="button" class="text-button" disabled="@(Session.Index == 0)" @onclick="GoBackAsync">1問戻る</button>
-                <span class="key-hint"><kbd>スペース</kbd> 答えを見る <kbd>←</kbd> まだ <kbd>→</kbd> 覚えた</span>
+                <div class="study-foot">
+                    <button type="button" class="text-button" disabled="@(Session.Index == 0)" @onclick="GoBackAsync">1問戻る</button>
+                    <span class="key-hint"><kbd>スペース</kbd> 答えを見る <kbd>←</kbd> まだ <kbd>→</kbd> 覚えた</span>
+                </div>
             </div>
         </div>
     }

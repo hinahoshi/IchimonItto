@@ -7,6 +7,8 @@ namespace IchimonItto.Pages;
 
 public sealed partial class StudyPage
 {
+    private const int DenseTickCount = 40;
+
     private ElementReference _studyElement;
 
     [Inject]
