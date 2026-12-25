@@ -1,0 +1,67 @@
+@page "/import"
+
+<PageTitle>問題を追加</PageTitle>
+
+<p class="back-link"><a href="">フォルダの一覧</a></p>
+<h1>問題を追加</h1>
+
+<ol class="steps">
+    <li>
+        <h2>依頼文を作る</h2>
+        <label class="field">
+            <span>フォルダ名</span>
+            <input type="text" placeholder="2026冬 ○○テスト" @bind="_folderName" @bind:event="oninput" />
+        </label>
+        <label class="field">
+            <span>問題にしたい内容（ファイルで渡す場合は空のまま）</span>
+            <textarea rows="6" @bind="_source" @bind:event="oninput"></textarea>
+        </label>
+        <button type="button" class="button is-primary" @onclick="CopyPromptAsync">依頼文をコピー</button>
+        <span role="status">@_copyMessage</span>
+        <details>
+            <summary>依頼文を見る</summary>
+            <pre>@Prompt</pre>
+        </details>
+    </li>
+
+    <li>
+        <h2>LLMに送る</h2>
+        <p>コピーした依頼文を、ChatGPTやClaude、Geminiなどにそのまま送ってください。JSONが返ってきます。</p>
+    </li>
+
+    <li>
+        <h2>返ってきたJSONを読み込む</h2>
+        <label class="field">
+            <span>返答を貼り付け（前後に文章が付いていても構いません）</span>
+            <textarea rows="8" class="is-code" spellcheck="false" value="@_json" @oninput="HandleJsonInput"></textarea>
+        </label>
+        <label class="field">
+            <span>または、JSONファイルを選ぶ</span>
+            <InputFile accept=".json,.txt" multiple OnChange="HandleFilesAsync" />
+        </label>
+
+        @foreach (var error in _errors)
+        {
+            <p class="message is-error" role="alert">@error</p>
+        }
+
+        @if (_folders.Count > 0)
+        {
+            <div class="preview">
+                @foreach (var folder in _folders)
+                {
+                    <h3>@folder.Name</h3>
+                    <ul>
+                        @foreach (var deck in folder.Decks)
+                        {
+                            <li>@deck.Title（@(deck.Cards.Count)問）@(IsReplacing(folder, deck) ? "今ある同名の単元と置き換えます" : null)</li>
+                        }
+                    </ul>
+                }
+                <button type="button" class="button is-primary is-large" @onclick="ImportAsync">
+                    @(_folders.Sum(folder => folder.Cards.Count()))問を追加
+                </button>
+            </div>
+        }
+    </li>
+</ol>

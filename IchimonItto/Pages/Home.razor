@@ -1,0 +1,34 @@
+@page "/"
+
+<PageTitle>一問一答</PageTitle>
+
+<h1>フォルダ</h1>
+
+@foreach (var error in Library.LoadErrors)
+{
+    <p class="message is-error" role="alert">@error</p>
+}
+
+@if (Library.Folders.Count == 0)
+{
+    <p>まだ問題がありません。<a href="import">問題を追加</a>すると、ここにフォルダが並びます。</p>
+}
+else
+{
+    <ul class="folder-list">
+        @foreach (var folder in Library.Folders)
+        {
+            var totalCount = folder.Cards.Count();
+            var knownCount = folder.Cards.Count(Progress.IsKnown);
+
+            <li @key="folder.Name">
+                <a href="@FolderPage.CreateUrl(folder.Name)">
+                    <span class="folder-name">
+                        <ProgressTitle Text="@folder.Name" KnownCount="knownCount" TotalCount="totalCount" />
+                    </span>
+                    <span class="count">@(folder.Decks.Count)単元、@(totalCount)問のうち @(knownCount)問 覚えた</span>
+                </a>
+            </li>
+        }
+    </ul>
+}

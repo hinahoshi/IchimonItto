@@ -1,0 +1,129 @@
+@page "/folder"
+
+<PageTitle>@(Name ?? "フォルダ")</PageTitle>
+
+@if (_folder is null)
+{
+    <h1>フォルダが見つかりません</h1>
+    <p>削除されたか、別のブラウザに追加されたフォルダです。<a href="">フォルダの一覧へ戻る</a></p>
+}
+else
+{
+    var targetCount = TargetCards.Count;
+
+    <p class="back-link"><a href="">フォルダの一覧</a></p>
+    <h1>@_folder.Name</h1>
+
+    @if (_message.Length > 0)
+    {
+        <p class="message is-error" role="alert">@_message</p>
+    }
+
+    <section>
+        <div class="section-head">
+            <h2>単元</h2>
+            @if (_folder.Decks.Count > 1)
+            {
+                <button type="button" class="text-button" @onclick="ToggleAllDecks">
+                    @(AreAllDecksSelected ? "すべて外す" : "すべて選ぶ")
+                </button>
+            }
+        </div>
+
+        <ul class="deck-list">
+            @foreach (var deck in _folder.Decks)
+            {
+                var knownCount = deck.Cards.Count(Progress.IsKnown);
+                var isOpen = _openDeckTitles.Contains(deck.Title);
+
+                <li @key="deck.Title">
+                    <div class="deck-row">
+                        <label class="deck-choice">
+                            <input type="checkbox"
+                                   checked="@_selectedDeckTitles.Contains(deck.Title)"
+                                   @onchange="() => Toggle(_selectedDeckTitles, deck.Title)" />
+                            <span>
+                                <span class="deck-name">
+                                    <ProgressTitle Text="@deck.Title" KnownCount="knownCount" TotalCount="deck.Cards.Count" />
+                                </span>
+                                <span class="count">@(deck.Cards.Count)問のうち @(knownCount)問 覚えた</span>
+                            </span>
+                        </label>
+                        <button type="button"
+                                class="text-button"
+                                aria-expanded="@(isOpen ? "true" : "false")"
+                                @onclick="() => Toggle(_openDeckTitles, deck.Title)">
+                            @(isOpen ? "閉じる" : "中身を見る")
+                        </button>
+                    </div>
+
+                    @if (isOpen)
+                    {
+                        <dl class="card-list">
+                            @foreach (var card in deck.Cards)
+                            {
+                                <div @key="card.Id">
+                                    <dt>@card.Question</dt>
+                                    <dd class="red-pen">@card.Answer</dd>
+                                    @if (card.Explanation.Length > 0)
+                                    {
+                                        <dd class="note">@card.Explanation</dd>
+                                    }
+                                </div>
+                            }
+                        </dl>
+
+                        @if (deck.IsImported)
+                        {
+                            <button type="button" class="text-button is-danger" @onclick="() => RemoveDeckAsync(deck)">
+                                この単元を削除
+                            </button>
+                        }
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="options">
+        <h2>出し方</h2>
+
+        <fieldset>
+            <legend>向き</legend>
+            <label><input type="radio" name="direction" checked="@(!_isReversed)" @onchange="() => _isReversed = false" /> 問題 → 答え</label>
+            <label><input type="radio" name="direction" checked="@_isReversed" @onchange="() => _isReversed = true" /> 答え → 問題</label>
+            <p class="example">
+                例: 「@Shorten(_isReversed ? ExampleCard.Answer : ExampleCard.Question)」を見て
+                <span class="red-pen">「@Shorten(_isReversed ? ExampleCard.Question : ExampleCard.Answer)」</span>を答える
+            </p>
+        </fieldset>
+
+        <fieldset>
+            <legend>範囲</legend>
+            <label><input type="radio" name="scope" checked="@(!_isUnknownOnly)" @onchange="() => _isUnknownOnly = false" /> すべて</label>
+            <label><input type="radio" name="scope" checked="@_isUnknownOnly" @onchange="() => _isUnknownOnly = true" /> まだ覚えていない問題だけ</label>
+        </fieldset>
+
+        <fieldset>
+            <legend>順番</legend>
+            <label><input type="radio" name="order" checked="@_isShuffled" @onchange="() => _isShuffled = true" /> ばらばら</label>
+            <label><input type="radio" name="order" checked="@(!_isShuffled)" @onchange="() => _isShuffled = false" /> 並んでいる順</label>
+        </fieldset>
+    </section>
+
+    <div class="start">
+        @if (targetCount > 0)
+        {
+            <button type="button" class="button is-primary is-large" @onclick="Start">@(targetCount)問を始める</button>
+        }
+        else
+        {
+            <p class="message">@(_selectedDeckTitles.Count == 0 ? "単元を1つ以上選んでください。" : "選んだ単元はすべて覚えています。範囲を「すべて」にすると復習できます。")</p>
+        }
+    </div>
+
+    <p class="folder-tools">
+        <a href="@_exportUrl" download="@($"{_folder.Name}.json")">JSONを書き出す</a>
+        <button type="button" class="text-button" @onclick="ResetProgressAsync">覚えた記録を消す</button>
+    </p>
+}

@@ -1,0 +1,565 @@
+:root {
+    --desk: #e6edef;
+    --paper: #fff;
+    --ink: #17262e;
+    --ink-soft: #4c5f68;
+    --rule: #b7c6cc;
+    --sheet: #d81f3c;
+    --red-pen: #c4142f;
+    --green: #0d6a45;
+    --marker: #a9e5bf;
+    --font-ui: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    --font-card: "Klee One", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", sans-serif;
+    color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font: 1rem/1.7 var(--font-ui);
+    overflow-wrap: anywhere;
+}
+
+#app {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 1.25rem 4rem;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+}
+
+h1:focus,
+.study:focus {
+    outline: none;
+}
+
+h1 {
+    margin: 0 0 1.5rem;
+    font: 600 1.75rem/1.4 var(--font-card);
+}
+
+h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+}
+
+ul,
+ol,
+dl {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 共通部品 */
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0 2rem;
+}
+
+.site-name {
+    font: 600 1.125rem/1 var(--font-card);
+    text-decoration: none;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 0.9375rem/1.5 var(--font-ui);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: #f3f7f8;
+}
+
+.button.is-primary {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.button.is-primary:hover {
+    background: #095536;
+}
+
+.button.is-large {
+    padding: 0.875rem 1.75rem;
+    font-size: 1.0625rem;
+}
+
+.text-button {
+    padding: 0.375rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 0.875rem/1.5 var(--font-ui);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.text-button:disabled {
+    visibility: hidden;
+}
+
+.text-button.is-danger {
+    color: var(--red-pen);
+}
+
+.message {
+    margin: 0 0 1rem;
+}
+
+.message.is-error {
+    padding: 0.625rem 0.875rem;
+    border-left: 4px solid var(--red-pen);
+    background: var(--paper);
+}
+
+.back-link {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+}
+
+.count,
+.note,
+.example {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
+.count {
+    display: block;
+}
+
+.red-pen {
+    color: var(--red-pen);
+}
+
+.marker {
+    background: linear-gradient(var(--marker), var(--marker)) 0 88% / var(--known) 0.5em no-repeat;
+}
+
+/* フォルダの一覧 */
+
+.folder-list {
+    border-top: 1.5px solid var(--ink);
+}
+
+.folder-list li {
+    border-bottom: 1px solid var(--rule);
+}
+
+.folder-list a {
+    display: block;
+    padding: 1.125rem 0;
+    text-decoration: none;
+}
+
+.folder-list a:hover .folder-name {
+    text-decoration: underline;
+}
+
+.folder-name {
+    font: 600 1.375rem/1.6 var(--font-card);
+}
+
+/* フォルダの中 */
+
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.deck-list {
+    margin-bottom: 2.5rem;
+    border-top: 1.5px solid var(--ink);
+}
+
+.deck-list > li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.deck-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.deck-choice {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+}
+
+.deck-choice input {
+    margin-top: 0.4rem;
+}
+
+.deck-name {
+    font-weight: 700;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--green);
+}
+
+.card-list {
+    margin: 0.75rem 0;
+    padding: 0 1.25rem;
+    background: var(--paper);
+}
+
+.card-list > div {
+    padding: 0.75rem 0;
+}
+
+.card-list > div + div {
+    border-top: 1px solid var(--rule);
+}
+
+.card-list dt,
+.card-list dd {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.options fieldset {
+    margin: 0;
+    padding: 0.75rem 0;
+    border: 0;
+}
+
+.options legend {
+    float: left;
+    width: 4rem;
+    font-weight: 700;
+}
+
+.options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-right: 1.5rem;
+    cursor: pointer;
+}
+
+.example {
+    clear: both;
+    margin: 0.25rem 0 0 4rem;
+}
+
+.start {
+    margin: 1.25rem 0 3rem;
+}
+
+.folder-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.875rem;
+}
+
+/* 出題 */
+
+.study-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.study-head span {
+    white-space: nowrap;
+}
+
+.ticks {
+    display: flex;
+    gap: 2px;
+    margin: 0.5rem 0 1.25rem;
+}
+
+.ticks i {
+    flex: 1;
+    height: 6px;
+    background: var(--rule);
+}
+
+.ticks .is-known {
+    background: var(--green);
+}
+
+.ticks .is-unknown {
+    background: var(--sheet);
+}
+
+.card {
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper);
+}
+
+.card-front,
+.card-back .red-pen {
+    margin: 0;
+    font: 600 clamp(1.375rem, 5vw, 1.875rem)/1.6 var(--font-card);
+    white-space: pre-wrap;
+}
+
+.card-front {
+    display: flex;
+    align-items: center;
+    min-height: 11rem;
+    padding: 1.75rem clamp(1.25rem, 5vw, 2.25rem);
+}
+
+.card-back {
+    position: relative;
+    min-height: 13rem;
+    padding: 1.75rem clamp(1.25rem, 5vw, 2.25rem);
+    border-top: 1px solid var(--rule);
+}
+
+.card-back .note {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+    white-space: pre-wrap;
+}
+
+/* 赤シート。めくると下へ抜けて、赤ペンで書いた答えが現れます。 */
+.sheet {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(100deg, transparent 62%, rgb(255 255 255 / 14%) 62% 74%, transparent 74%),
+        var(--sheet);
+    cursor: pointer;
+}
+
+.sheet.is-open {
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.5, 0, 0.8, 0.4), visibility 0.28s;
+    pointer-events: none;
+}
+
+.study-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.study-actions .is-wide {
+    grid-column: 1 / -1;
+}
+
+.study-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
+.key-hint {
+    display: none;
+}
+
+.key-hint kbd {
+    margin-left: 0.75rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--paper);
+    font: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .key-hint {
+        display: inline;
+    }
+}
+
+.result {
+    margin: 2rem 0 1.5rem;
+}
+
+.result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+}
+
+/* 問題の追加 */
+
+.steps {
+    counter-reset: step;
+}
+
+.steps > li {
+    position: relative;
+    padding: 1.25rem 0 1.75rem 2.75rem;
+    border-top: 1px solid var(--rule);
+    counter-increment: step;
+}
+
+.steps > li::before {
+    position: absolute;
+    top: 1.05rem;
+    left: 0;
+    content: counter(step);
+    font: 600 1.5rem/1.6 var(--font-card);
+}
+
+.field {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.field span {
+    display: block;
+    font-size: 0.875rem;
+}
+
+.field input[type="text"],
+.field textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--ink-soft);
+    border-radius: 4px;
+    background: var(--paper);
+    color: inherit;
+    font: 1rem/1.6 var(--font-ui);
+    resize: vertical;
+}
+
+.field .is-code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.875rem;
+}
+
+.steps details {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.steps summary {
+    cursor: pointer;
+}
+
+.steps pre {
+    max-height: 24rem;
+    margin: 0.5rem 0 0;
+    padding: 1rem;
+    overflow: auto;
+    background: var(--paper);
+    font: 0.8125rem/1.7 var(--font-ui);
+    white-space: pre-wrap;
+}
+
+.preview {
+    padding: 1.25rem;
+    background: var(--paper);
+}
+
+.preview h3 {
+    margin: 0;
+    font: 600 1.25rem/1.6 var(--font-card);
+}
+
+.preview ul {
+    margin-bottom: 1.25rem;
+}
+
+@media (max-width: 34rem) {
+    .steps > li {
+        padding-left: 2rem;
+    }
+
+    .options legend {
+        float: none;
+        width: auto;
+    }
+
+    .options label {
+        display: flex;
+        padding: 0.25rem 0;
+    }
+
+    .example {
+        margin-left: 0;
+    }
+
+    .start .button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet.is-open {
+        transition: none;
+    }
+}
+
+/* 起動と障害の表示 */
+
+.loading {
+    padding-top: 30vh;
+    text-align: center;
+}
+
+.loading::after {
+    content: " " var(--blazor-load-percentage-text, "");
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset: auto 0 0;
+    padding: 0.875rem 1.25rem;
+    background: var(--red-pen);
+    color: #fff;
+}

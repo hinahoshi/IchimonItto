@@ -1,0 +1,13 @@
+@inherits LayoutComponentBase
+
+<header class="site-header">
+    <a class="site-name" href="">一問一答</a>
+    <a class="button" href="import">問題を追加</a>
+</header>
+
+<main>
+    @if (_isLoaded)
+    {
+        @Body
+    }
+</main>

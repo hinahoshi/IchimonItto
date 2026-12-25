@@ -1,0 +1,88 @@
+@page "/study"
+
+<PageTitle>@Session.FolderName</PageTitle>
+
+@if (Session.HasStarted)
+{
+    <div class="study-head">
+        <a href="@FolderPage.CreateUrl(Session.FolderName)">@Session.FolderName</a>
+        <span>@Math.Min(Session.Index + 1, Session.Results.Count) / @Session.Results.Count</span>
+    </div>
+
+    <div class="ticks" aria-hidden="true">
+        @foreach (var result in Session.Results)
+        {
+            <i class="@(result switch { true => "is-known", false => "is-unknown", _ => null })"></i>
+        }
+    </div>
+
+    @if (Session.IsFinished)
+    {
+        var remainingCards = Session.RemainingCards;
+
+        <h1 class="result">@(Session.Results.Count)問中 @(Session.KnownCount)問 覚えた</h1>
+
+        <div class="result-actions">
+            @if (remainingCards.Count > 0)
+            {
+                <button type="button" class="button is-primary is-large" @onclick="() => Restart(remainingCards)">
+                    まだの@(remainingCards.Count)問をもう一度
+                </button>
+            }
+            <a class="button is-large" href="@FolderPage.CreateUrl(Session.FolderName)">フォルダへ戻る</a>
+        </div>
+
+        @if (remainingCards.Count > 0)
+        {
+            <h2>まだの問題</h2>
+            <dl class="card-list">
+                @foreach (var card in remainingCards)
+                {
+                    <div @key="card.Id">
+                        <dt>@card.Question</dt>
+                        <dd class="red-pen">@card.Answer</dd>
+                    </div>
+                }
+            </dl>
+        }
+    }
+    else
+    {
+        <div class="study" tabindex="-1" @ref="_studyElement" @onkeydown="HandleKeyDownAsync">
+            <article class="card" @key="@($"{Session.Index}-{Session.Current.Id}")">
+                <h1 class="card-front">@Session.Front</h1>
+
+                <div class="card-back">
+                    <div aria-live="polite">
+                        @if (Session.IsAnswerVisible)
+                        {
+                            <p class="red-pen">@Session.Back</p>
+                            @if (Session.Current.Explanation.Length > 0)
+                            {
+                                <p class="note">@Session.Current.Explanation</p>
+                            }
+                        }
+                    </div>
+                    <div class="sheet @(Session.IsAnswerVisible ? "is-open" : null)" aria-hidden="true" @onclick="ShowAnswerAsync"></div>
+                </div>
+            </article>
+
+            <div class="study-actions" @onkeydown:stopPropagation="true">
+                @if (Session.IsAnswerVisible)
+                {
+                    <button type="button" class="button is-large" @onclick="() => RecordAsync(false)">まだ</button>
+                    <button type="button" class="button is-primary is-large" @onclick="() => RecordAsync(true)">覚えた</button>
+                }
+                else
+                {
+                    <button type="button" class="button is-large is-wide" @onclick="ShowAnswerAsync">答えを見る</button>
+                }
+            </div>
+
+            <div class="study-foot" @onkeydown:stopPropagation="true">
+                <button type="button" class="text-button" disabled="@(Session.Index == 0)" @onclick="GoBackAsync">1問戻る</button>
+                <span class="key-hint"><kbd>スペース</kbd> 答えを見る <kbd>←</kbd> まだ <kbd>→</kbd> 覚えた</span>
+            </div>
+        </div>
+    }
+}
